@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Users, Trophy, ShieldCheck, Globe2, Lock, Plus, UserPlus, UserCheck, Footprints, Bike, Loader2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 
 type Profile={id:string;username:string;display_name:string|null;is_public:boolean};
 type FeedItem={id:string;user_id:string;activity_type:string;started_at:string;duration_seconds:number;distance_meters:number};
 type Club={id:string;owner_id:string;name:string;description:string;created_at:string};
+type OwnActivity={client_id:string;activity_type:string;started_at:string;duration_seconds:number;distance_meters:number};
 type Membership={club_id:string;user_id:string};
 
 export default function PaceCommunity({username}:{username:string}){
@@ -18,6 +19,7 @@ export default function PaceCommunity({username}:{username:string}){
  const [members,setMembers]=useState<Membership[]>([]);
  const [following,setFollowing]=useState<string[]>([]);
  const [shared,setShared]=useState<string[]>([]);
+ const [ownActivities,setOwnActivities]=useState<OwnActivity[]>([]);
  const [busy,setBusy]=useState("");
  const [notice,setNotice]=useState("");
  const [clubName,setClubName]=useState("");
@@ -29,19 +31,21 @@ export default function PaceCommunity({username}:{username:string}){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){setLoading(false);return;}
   setUserId(user.id);
-  const [p,f,c,m,follow,shares]=await Promise.all([
+  const [p,f,c,m,follow,shares,mine]=await Promise.all([
    supabase.from("pace_profiles").select("id,username,display_name,is_public").eq("id",user.id).maybeSingle(),
    supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").order("started_at",{ascending:false}).limit(30),
    supabase.from("pace_clubs").select("id,owner_id,name,description,created_at").order("created_at",{ascending:false}).limit(30),
    supabase.from("pace_club_members").select("club_id,user_id"),
    supabase.from("pace_follows").select("following_id").eq("follower_id",user.id),
-   supabase.from("pace_public_activities").select("source_client_id").eq("user_id",user.id)
+   supabase.from("pace_public_activities").select("source_client_id").eq("user_id",user.id),
+   supabase.from("pace_activities").select("client_id,activity_type,started_at,duration_seconds,distance_meters").eq("user_id",user.id).order("started_at",{ascending:false}).limit(30)
   ]);
   if(p.data)setProfile(p.data as Profile);
   const items=(f.data??[]) as FeedItem[];setFeed(items);
   setClubs((c.data??[]) as Club[]);setMembers((m.data??[]) as Membership[]);
   setFollowing((follow.data??[]).map((x:any)=>x.following_id));
   setShared((shares.data??[]).map((x:any)=>x.source_client_id));
+  setOwnActivities((mine.data??[]) as OwnActivity[]);
   const ids=Array.from(new Set([user.id,...items.map(x=>x.user_id),(c.data??[]).map((x:any)=>x.owner_id)].flat()));
   if(ids.length){const {data:people}=await supabase.from("pace_profiles").select("id,username,display_name,is_public").in("id",ids);const map:Record<string,Profile>={};for(const person of (people??[]) as Profile[])map[person.id]=person;setProfiles(map);}
   setLoading(false);
@@ -58,8 +62,8 @@ export default function PaceCommunity({username}:{username:string}){
   else{setProfile({...profile,is_public:next});setNotice(next?"Your profile is now visible to PACE athletes.":"Your profile is private again.");}
   setBusy("");
  }
- async function toggleShare(item:FeedItem){
-  const key=item.id;
+ async function toggleShare(item:OwnActivity){
+  const key=item.client_id;
   setBusy(key);setNotice("");
   const existing=shared.includes(key);
   const result=existing
@@ -78,7 +82,7 @@ export default function PaceCommunity({username}:{username:string}){
   else setNotice("Could not update your following list.");
   setBusy("");
  }
- async function createClub(e:React.FormEvent){
+ async function createClub(e:FormEvent){
   e.preventDefault();if(clubName.trim().length<3)return;
   setBusy("club");setNotice("");
   const {data,error}=await supabase.from("pace_clubs").insert({owner_id:userId,name:clubName.trim(),description:clubDescription.trim()}).select("id,owner_id,name,description,created_at").single();
@@ -100,6 +104,7 @@ export default function PaceCommunity({username}:{username:string}){
   <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="eyebrow mb-2">PACE COMMUNITY</div><h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Find your people.</h1><p className="muted text-sm mt-2">Train together, share progress, and keep each other moving.</p></div><div className="rounded-full border border-[#e6e6e6] px-3 py-2 text-xs muted flex items-center gap-2"><Users size={14} className="lime"/> Community beta</div></div>
   {notice&&<div role="status" className="panel p-3 text-sm">{notice}</div>}
   <section className="panel p-5 sm:p-6"><div className="flex items-start gap-3"><div className="w-10 h-10 rounded-xl bg-[#fc5200]/10 text-[#fc5200] grid place-items-center"><ShieldCheck size={20}/></div><div className="flex-1"><h2 className="font-display text-lg font-semibold">Your privacy, your call</h2><p className="muted text-xs leading-relaxed mt-1">Your profile and workouts start private. Public sharing shows only activity type, date, duration and distance — never your GPS route or exact location.</p></div></div><div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#eee] pt-4"><div className="flex items-center gap-2 text-sm font-semibold">{profile?.is_public?<Globe2 size={16} className="lime"/>:<Lock size={16}/>} {profile?.is_public?"Public athlete profile":"Private athlete profile"}</div><button onClick={toggleVisibility} disabled={!profile||busy==="profile"} className="btn-primary">{busy==="profile"?"Saving…":profile?.is_public?"Make profile private":"Opt in to public profile"}</button></div></section>
+  <section className="panel p-5 sm:p-6"><div className="eyebrow mb-1">YOUR ACTIVITY SHARING</div><h2 className="font-display text-xl font-semibold">Choose what appears on your profile</h2><p className="muted text-xs mt-1 mb-4">Only summaries are shared. GPS coordinates and route maps stay private.</p>{ownActivities.length===0?<p className="muted text-xs">Record an activity first and it will appear here.</p>:<div className="divide-y divide-[#eee]">{ownActivities.map(item=><div key={item.client_id} className="py-3 flex flex-wrap items-center gap-3"><div className="flex-1 min-w-0"><div className="font-semibold text-sm">{item.activity_type} · {(item.distance_meters/1000).toFixed(2)} km</div><div className="muted text-[11px]">{new Date(item.started_at).toLocaleDateString()} · {Math.round(item.duration_seconds/60)} min</div></div><button onClick={()=>toggleShare(item)} disabled={busy===item.client_id||!profile?.is_public} className="btn-secondary text-xs">{busy===item.client_id?"Saving…":shared.includes(item.client_id)?"Unshare activity":"Share summary"}</button></div>)}</div>}{!profile?.is_public&&<p className="text-[11px] text-[#a14a22] mt-3">Make your profile public before sharing individual activity summaries.</p>}</section>
   <div className="grid lg:grid-cols-[1.25fr_.75fr] gap-5">
    <section className="panel p-5 sm:p-6"><div className="flex items-center justify-between mb-5"><div><div className="eyebrow mb-1">ATHLETE FEED</div><h2 className="font-display text-xl font-semibold">Recent activity</h2></div><Users size={19} className="lime"/></div>
     {loading?<div className="py-12 text-center muted text-sm"><Loader2 className="animate-spin mx-auto mb-2"/>Loading community…</div>:feed.length===0?<div className="rounded-xl bg-[#f7f7f7] p-6 text-center"><Users size={25} className="mx-auto mb-2 text-[#fc5200]"/><p className="font-semibold text-sm">The feed is quiet for now.</p><p className="muted text-xs mt-1">Opt into a public profile and share an activity to start the community.</p></div>:<div className="divide-y divide-[#eee]">{feed.map(item=>{const person=profiles[item.user_id];return <article key={item.id} className="py-4 first:pt-0 last:pb-0"><div className="flex items-center gap-3"><div className="w-9 h-9 rounded-full bg-[#fc5200]/10 text-[#fc5200] grid place-items-center font-bold text-xs">{(person?.username??"P").slice(0,2).toUpperCase()}</div><div className="flex-1 min-w-0"><div className="text-sm font-semibold">{person?.display_name||person?.username||"PACE athlete"}</div><div className="muted text-[11px]">{new Date(item.started_at).toLocaleString()}</div></div>{item.user_id!==userId&&<button onClick={()=>toggleFollow(item.user_id)} disabled={busy===item.user_id} className="btn-secondary text-xs">{following.includes(item.user_id)?<><UserCheck size={13} className="inline mr-1"/>Following</>:<><UserPlus size={13} className="inline mr-1"/>Follow</>}</button>}</div><div className="ml-12 mt-3 flex items-center gap-5 text-xs"><span className="flex items-center gap-1.5 font-semibold">{item.activity_type==="Ride"?<Bike size={15}/>:<Footprints size={15}/>} {item.activity_type}</span><span><b>{(item.distance_meters/1000).toFixed(2)} km</b></span><span>{Math.round(item.duration_seconds/60)} min</span></div></article>})}</div>}
