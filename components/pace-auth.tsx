@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Activity, ArrowRight, Check, Copy, Eye, EyeOff, Fingerprint, KeyRound, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import Dashboard from "@/components/dashboard";
+import ThemeToggle from "@/components/theme-toggle";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 
 type Mode = "signin" | "create";
@@ -115,6 +116,7 @@ export default function PaceAuth() {
 
   if (created) return (
     <main className="min-h-screen grid place-items-center px-5 py-12">
+      <div className="absolute right-5 top-5 z-20"><ThemeToggle /></div>
       <section className="w-full max-w-md panel p-6 sm:p-8">
         <div className="w-12 h-12 rounded-2xl bg-[#fc5200]/10 border border-[#fc5200]/20 text-[#fc5200] grid place-items-center mb-6"><ShieldCheck size={23}/></div>
         <div className="eyebrow mb-2">YOUR PACE ID IS READY</div>
@@ -137,6 +139,7 @@ export default function PaceAuth() {
 
   return (
     <main className="min-h-screen grid place-items-center px-5 py-12 relative overflow-hidden">
+      <div className="absolute right-5 top-5 z-20"><ThemeToggle /></div>
       <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none"/>
       <section className="w-full max-w-md relative">
         <header className="flex items-center justify-center gap-3 mb-9" aria-label="PACE — Move with purpose">
