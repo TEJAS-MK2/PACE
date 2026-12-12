@@ -5,7 +5,7 @@ import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from "maplibr
 import { LocateFixed, MapPin, RefreshCw } from "lucide-react";
 
 type TrackPoint = { lat: number; lon: number; at: number; accuracy?: number; altitude?: number | null };
-const STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const STYLE_URL = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
 
 export default function MapLibreMapPanel({ points = [], live = false, compact = false }: { points?: TrackPoint[]; live?: boolean; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
@@ -71,10 +71,10 @@ export default function MapLibreMapPanel({ points = [], live = false, compact = 
       return;
     }
     if (!startMarker.current) {
-      startMarker.current = new maplibregl.Marker({ color: "#c5f36a" }).setLngLat(coordinates[0]).setPopup(new maplibregl.Popup().setText("Start")).addTo(instance);
+      startMarker.current = new maplibregl.Marker({ color: "#fc5200" }).setLngLat(coordinates[0]).setPopup(new maplibregl.Popup().setText("Start")).addTo(instance);
     } else startMarker.current.setLngLat(coordinates[0]);
     if (coordinates.length > 1) {
-      if (!endMarker.current) endMarker.current = new maplibregl.Marker({ color: "#ffffff" }).setLngLat(coordinates[coordinates.length - 1]).setPopup(new maplibregl.Popup().setText("Latest GPS point")).addTo(instance);
+      if (!endMarker.current) endMarker.current = new maplibregl.Marker({ color: "#242428" }).setLngLat(coordinates[coordinates.length - 1]).setPopup(new maplibregl.Popup().setText("Latest GPS point")).addTo(instance);
       else endMarker.current.setLngLat(coordinates[coordinates.length - 1]);
     } else {
       endMarker.current?.remove();
@@ -105,19 +105,19 @@ export default function MapLibreMapPanel({ points = [], live = false, compact = 
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
   }
 
-  return <div className={`relative overflow-hidden bg-[#101712] ${compact ? "h-[180px]" : "h-[250px] sm:h-[300px]"}`}>
+  return <div className={`relative overflow-hidden bg-[#f2f2f2] ${compact ? "h-[180px]" : "h-[250px] sm:h-[300px]"}`}>
     <div ref={host} className="absolute inset-0" aria-label="Map showing your activity route" />
     {!ready && <div className="absolute inset-0 grid-bg flex items-center justify-center p-6 text-center pointer-events-none">
       <div className="max-w-sm">
-        <div className="w-10 h-10 rounded-xl bg-[#c5f36a]/10 text-[#c5f36a] grid place-items-center mx-auto mb-3"><MapPin size={19}/></div>
+        <div className="w-10 h-10 rounded-xl bg-[#fc5200]/10 text-[#fc5200] grid place-items-center mx-auto mb-3"><MapPin size={19}/></div>
         <div className="text-sm font-semibold">{error ? "Map unavailable" : "Loading map…"}</div>
-        <p className="text-[11px] text-[#8f9b91] leading-relaxed mt-2">{error || "Preparing your MapLibre map."}</p>
+        <p className="text-[11px] text-[#737373] leading-relaxed mt-2">{error || "Preparing your MapLibre map."}</p>
       </div>
     </div>}
-    {error && ready && <div className="absolute top-3 left-3 max-w-[75%] rounded-lg bg-[#090d0a]/90 px-3 py-2 text-[10px] text-red-300">{error}</div>}
+    {error && ready && <div className="absolute top-3 left-3 max-w-[75%] rounded-lg bg-white/95 px-3 py-2 text-[10px] text-red-600">{error}</div>}
     <div className="absolute bottom-3 left-3 flex items-center gap-2 pointer-events-none">
-      <span className="bg-[#090d0a]/85 backdrop-blur text-[10px] text-[#c5f36a] border border-[#c5f36a]/20 rounded-full px-2.5 py-1 flex items-center gap-1.5"><span className={`w-1.5 h-1.5 rounded-full ${live ? "bg-[#c5f36a] animate-pulse" : "bg-[#89948c]"}`}/>{live ? "LIVE GPS TRACK" : "MAPLIBRE · CARTO"}</span>
+      <span className="bg-white/90 backdrop-blur text-[10px] text-[#fc5200] border border-[#fc5200]/20 rounded-full px-2.5 py-1 flex items-center gap-1.5"><span className={`w-1.5 h-1.5 rounded-full ${live ? "bg-[#c5f36a] animate-pulse" : "bg-[#aaa]"}`}/>{live ? "LIVE GPS TRACK" : "MAPLIBRE · CARTO"}</span>
     </div>
-    <button onClick={locate} disabled={locating || !ready} className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-[#0a100c]/90 border border-[#425044] text-[#c5f36a] grid place-items-center disabled:opacity-50" title="Locate me" aria-label="Locate me">{locating ? <RefreshCw size={15} className="animate-spin"/> : <LocateFixed size={16}/>}</button>
+    <button onClick={locate} disabled={locating || !ready} className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#ddd] text-[#fc5200] grid place-items-center disabled:opacity-50" title="Locate me" aria-label="Locate me">{locating ? <RefreshCw size={15} className="animate-spin"/> : <LocateFixed size={16}/>}</button>
   </div>;
 }
