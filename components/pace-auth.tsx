@@ -55,7 +55,13 @@ export default function PaceAuth() {
       const functionName = mode === "create" ? "pace-register" : "pace-login";
       const body = mode === "create" ? { username: name } : { username: name, access_code: code };
       const { data, error: invokeError } = await supabase.functions.invoke(functionName, { body });
-      if (invokeError || data?.error) throw new Error(data?.error ?? "Couldn't connect securely. Please try again.");
+      if (invokeError || data?.error) {
+        const status = invokeError?.context instanceof Response ? invokeError.context.status : undefined;
+        if (status === 401 || status === 400 || data?.error === "Invalid username or access code.") {
+          throw new Error("That username or 8-digit access code is incorrect. Check both and try again.");
+        }
+        throw new Error(data?.error ?? invokeError?.message ?? "PACE could not complete sign-in. Check your connection and try again.");
+      }
       if (data?.session?.access_token && data?.session?.refresh_token) {
         const { error: sessionError } = await supabase.auth.setSession({
           access_token: data.session.access_token,
