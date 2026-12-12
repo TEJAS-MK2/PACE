@@ -65,7 +65,7 @@ export default function PaceCommunity({username}:{username:string}){
   const next=!profile.is_public;
   const {error}=await supabase.from("pace_profiles").update({is_public:next}).eq("id",userId);
   if(error)setNotice("Could not update profile visibility. Please try again.");
-  else{setProfile({...profile,is_public:next});setNotice(next?"Your profile is now visible to PACE athletes.":"Your profile is private again.");}
+  else{if(!next){await supabase.from("pace_public_activities").delete().eq("user_id",userId);setShared([]);}setProfile({...profile,is_public:next});setNotice(next?"Your profile is now visible to PACE athletes.":"Your profile is private again. Previously shared activity summaries were unpublished.");}
   setBusy("");
  }
  async function toggleShare(item:OwnActivity){
