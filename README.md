@@ -3,36 +3,26 @@
 **Move with purpose.** PACE is a premium fitness and activity platform built around GPS workout tracking, performance analytics, and an athlete community.
 
 ## Current foundation
-- Responsive Next.js + TypeScript web application
+- Responsive Next.js + TypeScript application
 - Installable PWA shell and service worker
-- Google Maps JavaScript API integration with a custom dark map style
+- MapLibre GL JS maps with a dark CARTO basemap (no Google Maps API key required)
 - Live browser GPS recording for running, cycling, and walking
 - Accuracy filtering, implausible-jump rejection, route polylines, and live map centering
 - Local activity history with GPX export
 - Privacy-first location handling: recording starts only after an explicit user action
 
 ## Stack
-Next.js 15 · React 19 · TypeScript · Google Maps JavaScript API · Browser Geolocation API · PWA
+Next.js 15 · React 19 · TypeScript · MapLibre GL JS · CARTO basemap · Browser Geolocation API · PWA
 
 ## Getting started
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 Open http://localhost:3000.
 
-## Google Maps setup
-PACE reads the browser Maps key from `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`. For a prototype, Google offers a Maps Demo Key with limited daily quotas and supported features; production use requires a standard key and billing. See [Google's setup guide](https://developers.google.com/maps/documentation/javascript/get-api-key) and [Demo Key guide](https://developers.google.com/maps/documentation/javascript/demo-key).
-
-For a production browser key:
-1. Enable the Maps JavaScript API in Google Cloud.
-2. Restrict the key to your deployed HTTPS domain and localhost development origins.
-3. Restrict API access to only the APIs actually used.
-4. Configure quotas and budget alerts in Google Cloud.
-5. Add the key to your hosting provider's environment variables as `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`.
-
-A browser key is visible to users by design. Protect it with HTTP-referrer and API restrictions; never put a service-account credential or server-side secret in a `NEXT_PUBLIC_` variable.
+## Maps
+PACE uses MapLibre GL JS with CARTO's dark basemap style. No Google Maps API key or billing account is needed. Map tiles and style data are loaded from CARTO; map attribution is displayed on the map. Use of the public basemap is subject to the provider's usage policy and fair-use limits.
 
 ## Location and privacy
 Browser geolocation requires HTTPS (localhost is allowed for development). PACE asks for location only when the user starts a workout or explicitly taps Locate me. The current release stores workout tracks in browser local storage and does not upload location data. Export saved tracks as GPX from the activity list.
