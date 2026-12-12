@@ -79,6 +79,7 @@ export default function PaceAuth() {
       }
       if (mode === "create") {
         if (!data?.access_code) throw new Error("The account was created but the code could not be displayed. Please contact support.");
+        setError("");
         setCreated({ username: data.username, code: data.access_code });
         setCopied(false);
         setConfirmedSaved(false);
@@ -126,6 +127,7 @@ export default function PaceAuth() {
           <div className="eyebrow mt-5 mb-2">YOUR 8-DIGIT ACCESS CODE</div>
           <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#fc5200] tabular-nums">{created.code}</div>
         </div>
+        {error && <p role="alert" className="mt-3 rounded-xl border border-[#f2b8b5] bg-[#fff0ef] px-3 py-2 text-xs text-[#a12622]">{error}</p>}
         <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Credentials copied" : "Copy + save credentials"}</button>
         <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#e4e7e4] p-3 text-sm leading-5"><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} className="mt-1 accent-[#fc5200]"/> <span>I have saved my username and 8-digit code somewhere private.</span></label>
         <button type="button" disabled={!confirmedSaved} onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">I have saved my code <ArrowRight size={16}/></button>
@@ -154,7 +156,7 @@ export default function PaceAuth() {
               <label htmlFor="pace-username" className="eyebrow block mb-2">USERNAME</label>
               <span className="relative block">
                 <UserRound aria-hidden="true" size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
-                <input id="pace-username" name="username" value={username} onBlur={() => setUsernameTouched(true)} onChange={e => { const next = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20); setUsername(next); setUsernameTouched(true); if (/^[a-z0-9_]{3,20}$/.test(next)) setError(current => current === "Use 3–20 characters: lowercase letters, numbers or underscores." ? "" : current); }} autoComplete="username" maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
+                <input id="pace-username" name="username" value={username} onBlur={() => setUsernameTouched(true)} onChange={e => { const next = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20); setUsername(next); setUsernameTouched(true); if (/^[a-z0-9_]{3,20}$/.test(next)) setError(current => current === "Use 3–20 characters: lowercase letters, numbers or underscores." ? "" : current); }} autoComplete="username" aria-invalid={usernameTouched && username.length > 0 && !/^[a-z0-9_]{3,20}$/.test(username)} maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
               </span>
               <p id="username-help" className={`text-xs mt-2 ${usernameTouched && username.length > 0 && !/^[a-z0-9_]{3,20}$/.test(username) ? "text-[#c2410c]" : "muted"}`}>{usernameTouched && username.length > 0 && !/^[a-z0-9_]{3,20}$/.test(username) ? "Use 3–20 characters: lowercase letters, numbers or underscores." : "3–20 characters. Use lowercase letters, numbers or underscores."}</p>
             </div>
