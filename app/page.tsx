@@ -1,2 +1,5 @@
-import Dashboard from "@/components/dashboard";
-export default function Home() { return <Dashboard />; }
+import PaceAuth from "@/components/pace-auth";
+
+export default function Home() {
+  return <PaceAuth />;
+}
