@@ -1,0 +1,157 @@
+"use client";
+
+import { FormEvent, useEffect, useState } from "react";
+import { Activity, ArrowRight, Check, Copy, Fingerprint, KeyRound, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
+import type { Session } from "@supabase/supabase-js";
+import Dashboard from "@/components/dashboard";
+import { supabase } from "@/lib/supabase";
+
+type Mode = "signin" | "create";
+type Credentials = { username: string; code: string };
+
+export default function PaceAuth() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [username, setUsername] = useState("");
+  const [code, setCode] = useState("");
+  const [mode, setMode] = useState<Mode>("signin");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState<Credentials | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      setSession(data.session);
+      setUsername(data.session?.user.user_metadata?.username ?? "");
+      setLoading(false);
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      if (next?.user.user_metadata?.username) setUsername(next.user.user_metadata.username);
+    });
+    return () => { alive = false; listener.subscription.unsubscribe(); };
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    const name = username.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(name)) {
+      setError("Use 3–20 characters: lowercase letters, numbers or underscores.");
+      return;
+    }
+    if (mode === "signin" && !/^\d{8}$/.test(code)) {
+      setError("Your PACE code must contain exactly 8 digits.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const functionName = mode === "create" ? "pace-register" : "pace-login";
+      const body = mode === "create" ? { username: name } : { username: name, access_code: code };
+      const { data, error: invokeError } = await supabase.functions.invoke(functionName, { body });
+      if (invokeError || data?.error) throw new Error(data?.error ?? "Couldn't connect securely. Please try again.");
+      if (data?.session?.access_token && data?.session?.refresh_token) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        if (sessionError) throw sessionError;
+      }
+      if (mode === "create") {
+        if (!data?.access_code) throw new Error("The account was created but the code could not be displayed. Please contact support.");
+        setCreated({ username: data.username, code: data.access_code });
+      } else {
+        setCode("");
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyCredentials() {
+    if (!created) return;
+    try {
+      await navigator.clipboard.writeText("PACE username: " + created.username + "\nPACE access code: " + created.code);
+      setCopied(true);
+    } catch {
+      setError("Clipboard access was blocked. Write down your code before continuing.");
+    }
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    setSession(null);
+    setUsername("");
+    setCode("");
+  }
+
+  if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#a1aca3]"><LoaderCircle className="animate-spin text-[#c5f36a]" size={18}/> Preparing your PACE session…</div></main>;
+
+  if (created) return (
+    <main className="min-h-screen grid place-items-center px-5 py-12">
+      <section className="w-full max-w-md panel p-6 sm:p-8">
+        <div className="w-12 h-12 rounded-2xl bg-[#c5f36a]/10 border border-[#c5f36a]/20 text-[#c5f36a] grid place-items-center mb-6"><ShieldCheck size={23}/></div>
+        <div className="eyebrow mb-2">YOUR PACE ID IS READY</div>
+        <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">Keep this code safe.</h1>
+        <p className="muted text-sm leading-6 mt-3">This is your permanent sign-in code. PACE only shows it once. Save it somewhere private before continuing.</p>
+        <div className="rounded-2xl bg-[#171d18] border border-[#303a31] p-4 mt-6">
+          <div className="eyebrow mb-2">USERNAME</div><div className="font-display text-lg font-semibold">{created.username}</div>
+          <div className="eyebrow mt-5 mb-2">YOUR 8-DIGIT ACCESS CODE</div>
+          <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#c5f36a] tabular-nums">{created.code}</div>
+        </div>
+        <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
+        <button type="button" onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2">I've saved my code <ArrowRight size={16}/></button>
+        <p className="text-[11px] muted text-center mt-4">Never share your code. Anyone with it can access your PACE account.</p>
+      </section>
+    </main>
+  );
+
+  if (session) return <Dashboard username={username || session.user.user_metadata?.username || "Athlete"} onSignOut={signOut}/>;
+
+  return (
+    <main className="min-h-screen grid place-items-center px-5 py-12 relative overflow-hidden">
+      <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none"/>
+      <section className="w-full max-w-md relative">
+        <div className="flex items-center justify-center gap-3 mb-9">
+          <span className="w-11 h-11 rounded-[14px] bg-[#c5f36a] text-[#11170b] grid place-items-center"><Activity size={24} strokeWidth={3}/></span>
+          <span className="font-display text-3xl font-bold tracking-[-.09em]">PACE<span className="text-[#c5f36a]">.</span></span>
+        </div>
+        <div className="panel p-6 sm:p-8 shadow-2xl shadow-black/20">
+          <div className="eyebrow mb-2">{mode === "signin" ? "YOUR TRAINING STARTS HERE" : "JOIN THE PACE COMMUNITY"}</div>
+          <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">{mode === "signin" ? "Welcome back." : "Find your pace."}</h1>
+          <p className="muted text-sm mt-2 mb-7">{mode === "signin" ? "Sign in with your username and 8-digit PACE code." : "Choose a username. We'll generate your private 8-digit PACE code."}</p>
+          <form onSubmit={submit} className="space-y-4">
+            <label className="block">
+              <span className="eyebrow block mb-2">USERNAME</span>
+              <span className="relative block">
+                <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
+                <input value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067]"/>
+              </span>
+            </label>
+            {mode === "signin" && <label className="block">
+              <span className="eyebrow block mb-2">8-DIGIT PACE CODE</span>
+              <span className="relative block">
+                <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
+                <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type="password" inputMode="numeric" autoComplete="current-password" maxLength={8} required placeholder="Enter your 8-digit code" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067] tracking-[.12em]"/>
+              </span>
+            </label>}
+            {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs px-3 py-3">{error}</p>}
+            <button type="submit" disabled={busy} className="btn-primary w-full py-3.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait">
+              {busy ? <LoaderCircle size={16} className="animate-spin"/> : <Fingerprint size={17}/>}
+              {busy ? "Please wait…" : mode === "signin" ? "Sign in to PACE" : "Create my PACE ID"}
+            </button>
+          </form>
+          <div className="flex items-center gap-3 my-6"><span className="h-px bg-[#29332b] flex-1"/><span className="text-[10px] muted uppercase tracking-widest">or</span><span className="h-px bg-[#29332b] flex-1"/></div>
+          <button type="button" onClick={() => { setMode(mode === "signin" ? "create" : "signin"); setError(""); setCode(""); }} className="btn-secondary w-full">{mode === "signin" ? "Create a new PACE ID" : "I already have a PACE ID"}</button>
+          <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck size={12} className="inline mr-1 text-[#c5f36a]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
+        </div>
+        <p className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE</p>
+      </section>
+    </main>
+  );
+}
