@@ -93,7 +93,7 @@ export default function PaceAuth() {
     setCode("");
   }
 
-  if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#737373]"><LoaderCircle className="animate-spin text-[#fc5200]" size={18}/> Preparing your PACE session…</div></main>;
+  if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#737373]"><LoaderCircle aria-hidden="true" className="animate-spin text-[#fc5200]" size={18}/> Preparing your PACE session…</div></main>;
 
   if (!supabaseConfigured) return <main className="min-h-screen grid place-items-center px-5"><section className="panel max-w-md p-8 text-center"><div className="text-[#fc5200] mb-4"><ShieldCheck size={30} className="mx-auto"/></div><h1 className="font-display text-2xl font-semibold">PACE cloud setup pending</h1><p className="muted text-sm leading-6 mt-3">The application is deployed without its public Supabase environment variables. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to the hosting project, then redeploy.</p></section></main>;
 
@@ -131,10 +131,10 @@ export default function PaceAuth() {
           <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">{mode === "signin" ? "Welcome back." : "Find your pace."}</h1>
           <p className="muted text-sm mt-2 mb-7">{mode === "signin" ? "Sign in with your username and secure PACE access code." : "Choose a username. We'll generate an 8-digit PACE access code."}</p>
           <form method="post" onSubmit={submit} className="space-y-4">
-            <label className="block">
+            <div>
               <label htmlFor="pace-username" className="eyebrow block mb-2">USERNAME</label>
               <span className="relative block">
-                <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
+                <UserRound aria-hidden="true" size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
                 <input id="pace-username" name="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
               </span>
               <p id="username-help" className="muted text-xs mt-2">3–20 characters. Use lowercase letters, numbers or underscores.</p>
@@ -142,7 +142,7 @@ export default function PaceAuth() {
             {mode === "signin" && <div>
               <label htmlFor="pace-access-code" className="eyebrow block mb-2">PACE ACCESS CODE</label>
               <span className="relative block">
-                <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
+                <KeyRound aria-hidden="true" size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
                 <input id="pace-access-code" name="access_code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type={showCode ? "text" : "password"} inputMode="numeric" pattern="[0-9]{8}" autoComplete="current-password" maxLength={8} minLength={8} required aria-describedby="access-code-help" placeholder="8-digit code" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-12 py-3.5 text-sm placeholder:text-[#999999] tracking-[.12em]"/>
                 <button type="button" onClick={() => setShowCode(v => !v)} aria-label={showCode ? "Hide access code" : "Show access code"} aria-pressed={showCode} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[#737373]"><span aria-hidden="true">{showCode ? <EyeOff size={18}/> : <Eye size={18}/>}</span></button>
               </span>
