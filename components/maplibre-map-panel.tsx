@@ -5,7 +5,12 @@ import maplibregl, { type GeoJSONSource, type Map as MapLibreMap } from "maplibr
 import { LocateFixed, MapPin, RefreshCw } from "lucide-react";
 
 type TrackPoint = { lat: number; lon: number; at: number; accuracy?: number; altitude?: number | null };
-const STYLE_URL = "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json";
+const DEFAULT_CARTO_STYLE_URL = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+const configuredStyleUrl = process.env.NEXT_PUBLIC_CARTO_STYLE_URL?.trim() || DEFAULT_CARTO_STYLE_URL;
+const cartoApiKey = process.env.NEXT_PUBLIC_CARTO_API_KEY?.trim();
+const STYLE_URL = cartoApiKey
+  ? `${configuredStyleUrl}${configuredStyleUrl.includes("?") ? "&" : "?"}key=${encodeURIComponent(cartoApiKey)}`
+  : configuredStyleUrl;
 
 export default function MapLibreMapPanel({ points = [], live = false, compact = false }: { points?: TrackPoint[]; live?: boolean; compact?: boolean }) {
   const host = useRef<HTMLDivElement>(null);
