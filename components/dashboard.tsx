@@ -6,6 +6,7 @@ import MapLibreMapPanel from "@/components/maplibre-map-panel";
 import { supabase } from "@/lib/supabase";
 import PaceCommunity from "@/components/pace-community";
 import PaceExplore from "@/components/pace-explore";
+import ThemeToggle from "@/components/theme-toggle";
 
 type ActivityKind = "Run" | "Ride" | "Walk";
 type Point = { lat:number; lon:number; at:number; accuracy?:number; altitude?:number|null };
@@ -109,7 +110,7 @@ export default function Dashboard({username = "Athlete", onSignOut}: {username?:
   <header className="border-b border-[#e6e6e6] sticky top-0 z-30 bg-[#f5f5f5]/90 backdrop-blur-xl"><div className="shell h-[72px] flex items-center justify-between">
    <a href="#" className="flex items-center gap-2.5"><span className="w-8 h-8 rounded-[10px] bg-[#fc5200] text-[#ffffff] grid place-items-center"><Activity size={19} strokeWidth={3}/></span><span className="font-display text-[22px] font-bold tracking-[-.08em]">PACE<span className="text-[#fc5200]">.</span></span></a>
    <nav className="desktop-nav flex items-center gap-8">{["Overview","Activities","Explore","Community"].map(n=><button key={n} onClick={()=>setTab(n)} className={`navlink ${tab===n?"active":""}`}>{n}</button>)}</nav>
-   <div className="flex items-center gap-3"><button className="btn-primary hidden sm:flex items-center gap-2" onClick={()=>{setTab("Overview");document.getElementById("recorder")?.scrollIntoView({behavior:"smooth"})}}><Plus size={16}/> Record activity</button><button type="button" title="Sign out" aria-label="Sign out of PACE" onClick={onSignOut} className="w-9 h-9 rounded-full border border-[#dddddd] grid place-items-center text-[#fc5200] font-bold text-xs">{username.slice(0,2).toUpperCase()}</button><button className="md:hidden text-[#242428]" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle menu"><Menu/></button></div>
+   <div className="flex items-center gap-3"><ThemeToggle/><button className="btn-primary hidden sm:flex items-center gap-2" onClick={()=>{setTab("Overview");document.getElementById("recorder")?.scrollIntoView({behavior:"smooth"})}}><Plus size={16}/> Record activity</button><button type="button" title="Sign out" aria-label="Sign out of PACE" onClick={onSignOut} className="w-9 h-9 rounded-full border border-[#dddddd] grid place-items-center text-[#fc5200] font-bold text-xs">{username.slice(0,2).toUpperCase()}</button><button className="md:hidden text-[#242428]" onClick={()=>setMobileOpen(!mobileOpen)} aria-label="Toggle menu"><Menu/></button></div>
   </div>{mobileOpen&&<div className="shell pb-4 flex gap-5 flex-wrap">{["Overview","Activities","Explore","Community"].map(n=><button key={n} className="navlink" onClick={()=>{setTab(n);setMobileOpen(false)}}>{n}</button>)}</div>}</header>
   <div className="shell pt-9">
   {error&&!tracking&&<div role="status" className="mb-5 rounded-xl border border-[#f2b8b5] bg-[#fff0ef] px-4 py-3 text-sm text-[#a12622]">{error}</div>}
