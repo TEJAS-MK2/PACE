@@ -1,0 +1,10 @@
+{
+  "name": "PACE — Move with purpose",
+  "short_name": "PACE",
+  "description": "Track your training and move with your community.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090b0a",
+  "theme_color": "#090b0a",
+  "icons": []
+}
