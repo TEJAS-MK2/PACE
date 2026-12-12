@@ -24,7 +24,7 @@ export default function PaceExplore(){
     const response=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query)});
     if(!response.ok)throw new Error("OpenStreetMap search is busy. Try again in a moment.");
     const json=await response.json() as OverpassResponse;
-    const results=(json.elements??[]).map(el=>{const p=el.center??el;const tags=el.tags??{};const kind=tags.leisure==="park"?"Park":tags.highway==="cycleway"?"Cycle path":tags.highway==="footway"||tags.highway==="pedestrian"?"Walking path":tags.route==="bicycle"?"Cycling route":"Trail";return {id:el.id,name:tags.name??tags["name:en"]??kind,lat:p.lat,lon:p.lon,kind,distance:meters(lat,lon,p.lat,p.lon),tags};}).filter((p:Place)=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).sort((a:Place,b:Place)=>a.distance-b.distance).slice(0,24);
+    const results=(json.elements??[]).map(el=>{const p=el.center??el;const tags=el.tags??{};const kind=tags.leisure==="park"?"Park":tags.highway==="cycleway"?"Cycle path":tags.highway==="footway"||tags.highway==="pedestrian"?"Walking path":tags.route==="bicycle"?"Cycling route":"Trail";return {id:el.id,name:tags.name??tags["name:en"]??kind,lat:Number(p.lat),lon:Number(p.lon),kind,distance:meters(lat,lon,Number(p.lat),Number(p.lon)),tags};}).filter((p:Place)=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).sort((a:Place,b:Place)=>a.distance-b.distance).slice(0,24);
     setPlaces(results);setSelected(results[0]??null);
     if(!results.length)setError("No mapped parks or paths were found within 5 km. Try a wider search later.");
    }catch(e){setError(e instanceof Error?e.message:"Could not load nearby places.");}
