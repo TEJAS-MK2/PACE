@@ -1,37 +1,44 @@
 # PACE
 
-**Move with purpose.** PACE is a premium fitness and activity platform built around GPS workout tracking, performance analytics, and an athlete community.
+**Move with purpose.** PACE is a fitness and activity platform for GPS workout tracking, training analytics, route discovery, and an opt-in athlete community.
 
 ## Current foundation
-- Responsive Next.js + TypeScript application
+- Responsive Next.js 15 + React 19 + TypeScript application
 - Installable PWA shell and service worker
-- MapLibre GL JS maps with a dark CARTO basemap (no Google Maps API key required)
+- MapLibre GL JS with CARTO Dark Matter basemap
 - Live browser GPS recording for running, cycling, and walking
-- Accuracy filtering, implausible-jump rejection, route polylines, and live map centering
-- Local activity history with GPX export
-- Privacy-first location handling: recording starts only after an explicit user action
+- GPS accuracy filtering, implausible-jump rejection, route polylines, and live map centering
+- Local activity history with GPX export and authenticated Supabase sync
+- Private-by-default athlete profiles, manually shared activity summaries, follows, clubs, and a monthly leaderboard
+- Nearby place/path discovery backed by OpenStreetMap
 
 ## Stack
-Next.js 15 · React 19 · TypeScript · MapLibre GL JS · CARTO basemap · Browser Geolocation API · PWA
+Next.js 15 · React 19 · TypeScript · MapLibre GL JS · CARTO · Supabase · Browser Geolocation API · PWA
 
 ## Getting started
-```bash
-npm install
-npm run dev
-```
-Open http://localhost:3000.
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env.local` and replace the Supabase and CARTO placeholders with your own project values.
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+4. Open http://localhost:3000.
 
 ## Maps
-PACE uses MapLibre GL JS with CARTO's dark basemap style. No Google Maps API key or billing account is needed. Map tiles and style data are loaded from CARTO; map attribution is displayed on the map. Use of the public basemap is subject to the provider's usage policy and fair-use limits.
+PACE uses MapLibre GL JS with CARTO's Dark Matter vector style: `https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json`.
+
+Set `NEXT_PUBLIC_CARTO_API_KEY` to your CARTO browser/public key. You can optionally override the style URL with `NEXT_PUBLIC_CARTO_STYLE_URL`. No Google Maps API key is used. Keep map attribution visible: © OpenStreetMap contributors, © CARTO. Review CARTO's current usage terms and limits before production use.
+
+## Supabase configuration
+The frontend requires `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+
+The `pace-login` and `pace-register` Edge Functions are deployed to Supabase separately; they are not stored in this repository. Deploy both functions to the configured project and keep their allowed-origin configuration aligned with the production PACE domain. Never put a Supabase service-role key in a `NEXT_PUBLIC_*` variable or commit it to the repository.
 
 ## Location and privacy
-Browser geolocation requires HTTPS (localhost is allowed for development). PACE asks for location only when the user starts a workout or explicitly taps Locate me. The current release stores workout tracks in browser local storage and does not upload location data. Export saved tracks as GPX from the activity list.
-
-## Product roadmap
-- Cloud accounts, database-backed activities, and cross-device sync
-- Athlete profiles, following, clubs, feed, and challenges
-- Route discovery, segments, leaderboards, and performance analytics
-- Background recording and native mobile integrations
+Browser geolocation requires HTTPS (localhost is allowed for development). PACE requests location when a user starts recording or explicitly requests nearby discovery / location. Activity routes remain private by default. The cloud activity table stores route points for the signed-in account; public sharing exposes only the activity summary and never copies GPS route points to the public feed.
 
 ## Current status
-This is an early product foundation, not yet a complete Strava replacement. Cloud sync, social features, and production monitoring are not implemented yet.
+PACE is an evolving product and not a complete Strava replacement. GPS recording, activity sync, route discovery, and opt-in community features are implemented, but background GPS recording, turn-by-turn navigation, native mobile integrations, and full offline workout-to-cloud reconciliation remain future work.
