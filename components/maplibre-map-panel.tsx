@@ -38,7 +38,7 @@ export default function MapLibreMapPanel({ points = [], live = false, compact = 
         type: "line",
         source: "pace-route",
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#c5f36a", "line-width": 5, "line-opacity": 0.96 }
+        paint: { "line-color": "#fc5200", "line-width": 5, "line-opacity": 0.96 }
       });
       setReady(true);
     });
