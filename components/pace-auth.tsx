@@ -109,7 +109,7 @@ export default function PaceAuth() {
           <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#c5f36a] tabular-nums">{created.code}</div>
         </div>
         <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
-        <button type="button" onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2">I've saved my code <ArrowRight size={16}/></button>
+        <button type="button" onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2">I&apos;ve saved my code <ArrowRight size={16}/></button>
         <p className="text-[11px] muted text-center mt-4">Never share your code. Anyone with it can access your PACE account.</p>
       </section>
     </main>
