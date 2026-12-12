@@ -179,7 +179,7 @@ export default function PaceAuth() {
           <button type="button" onClick={() => { setMode(mode === "signin" ? "create" : "signin"); setError(""); setCode(""); }} className="btn-secondary w-full">{mode === "signin" ? "Create a new PACE ID" : "I already have a PACE ID"}</button>
           <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck aria-hidden="true" size={12} className="inline mr-1 text-[#fc5200]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
         </div>
-        <footer className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE</footer>
+        <footer className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE<div className="mt-3 flex justify-center gap-4"><a href="/privacy" className="underline underline-offset-4">Privacy</a><a href="/terms" className="underline underline-offset-4">Terms</a><a href="/help" className="underline underline-offset-4">Help</a></div></footer>
       </section>
     </main>
   );
