@@ -7,7 +7,7 @@ import Dashboard from "@/components/dashboard";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 
 type Mode = "signin" | "create";
-type Credentials = { username: string; code: string };
+type Credentials = { username: string; code: string; upgraded?: boolean };
 
 export default function PaceAuth() {
   const [session, setSession] = useState<Session | null>(null);
@@ -102,10 +102,10 @@ export default function PaceAuth() {
         <div className="w-12 h-12 rounded-2xl bg-[#c5f36a]/10 border border-[#c5f36a]/20 text-[#c5f36a] grid place-items-center mb-6"><ShieldCheck size={23}/></div>
         <div className="eyebrow mb-2">YOUR PACE ID IS READY</div>
         <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">Keep this code safe.</h1>
-        <p className="muted text-sm leading-6 mt-3">This is your permanent sign-in code. PACE only shows it once. Save it somewhere private before continuing.</p>
+        <p className="muted text-sm leading-6 mt-3">{created.upgraded ? "Your old eight-digit code has been replaced with a stronger access code. PACE only shows it once. Save it somewhere private before continuing." : "This is your permanent sign-in code. PACE only shows it once. Save it somewhere private before continuing."}</p>
         <div className="rounded-2xl bg-[#171d18] border border-[#303a31] p-4 mt-6">
           <div className="eyebrow mb-2">USERNAME</div><div className="font-display text-lg font-semibold">{created.username}</div>
-          <div className="eyebrow mt-5 mb-2">YOUR 8-DIGIT ACCESS CODE</div>
+          <div className="eyebrow mt-5 mb-2">YOUR 32-CHARACTER ACCESS CODE</div>
           <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#c5f36a] tabular-nums">{created.code}</div>
         </div>
         <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
@@ -128,7 +128,7 @@ export default function PaceAuth() {
         <div className="panel p-6 sm:p-8 shadow-2xl shadow-black/20">
           <div className="eyebrow mb-2">{mode === "signin" ? "YOUR TRAINING STARTS HERE" : "JOIN THE PACE COMMUNITY"}</div>
           <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">{mode === "signin" ? "Welcome back." : "Find your pace."}</h1>
-          <p className="muted text-sm mt-2 mb-7">{mode === "signin" ? "Sign in with your username and 8-digit PACE code." : "Choose a username. We'll generate your private 8-digit PACE code."}</p>
+          <p className="muted text-sm mt-2 mb-7">{mode === "signin" ? "Sign in with your username and secure PACE access code." : "Choose a username. We'll generate a private, high-entropy PACE access code."}</p>
           <form onSubmit={submit} className="space-y-4">
             <label className="block">
               <span className="eyebrow block mb-2">USERNAME</span>
@@ -138,7 +138,7 @@ export default function PaceAuth() {
               </span>
             </label>
             {mode === "signin" && <label className="block">
-              <span className="eyebrow block mb-2">8-DIGIT PACE CODE</span>
+              <span className="eyebrow block mb-2">PACE ACCESS CODE</span>
               <span className="relative block">
                 <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
                 <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type="password" inputMode="numeric" autoComplete="current-password" maxLength={8} required placeholder="Enter your 8-digit code" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067] tracking-[.12em]"/>
