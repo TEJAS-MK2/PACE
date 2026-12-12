@@ -62,7 +62,7 @@ export default function Dashboard({username = "Athlete", onSignOut}: {username?:
     const {data:{user},error:userError}=await supabase.auth.getUser();if(userError)throw userError;
     if(!user){if(alive)setCloudStatus("offline");return;}
     const {data:remote,error:fetchError}=await supabase.from("pace_activities").select("client_id,activity_type,started_at,duration_seconds,distance_meters,route_points").order("started_at",{ascending:false}).limit(100);if(fetchError)throw fetchError;
-    const cloud:SavedActivity[]=(remote??[]).map(row=>({id:row.client_id,type:row.activity_type==="Ride"?"Ride":row.activity_type==="Walk"?"Walk":"Run",distance:Number(row.distance_meters)/1000,duration:Number(row.duration_seconds),date:row.started_at,points:Array.isArray(row.route_points)?compactRouteForSync(row.route_points.filter(isPoint)):[]})).filter(item=>item.id&&Number.isFinite(item.distance)&&Number.isFinite(item.duration)&&Number.isFinite(Date.parse(item.date)));
+    const cloud:SavedActivity[]=(remote??[]).map(row=>({id:row.client_id,type:(row.activity_type==="Ride"?"Ride":row.activity_type==="Walk"?"Walk":"Run") as ActivityKind,distance:Number(row.distance_meters)/1000,duration:Number(row.duration_seconds),date:row.started_at,points:Array.isArray(row.route_points)?compactRouteForSync(row.route_points.filter(isPoint)):[]})).filter(item=>item.id&&Number.isFinite(item.distance)&&Number.isFinite(item.duration)&&Number.isFinite(Date.parse(item.date)));
     const merged=Array.from(new Map([...cloud,...local].map(item=>[item.id,item])).values()).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,100);
     if(alive){setSaved(merged);setCloudStatus(local.length?"syncing":"synced");}
     const mergedStored=writeLocalActivities(merged);
