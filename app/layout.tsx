@@ -8,6 +8,17 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "PACE" },
+  openGraph: {
+    type: "website",
+    title: "PACE — Move with purpose",
+    description: "Track your training, discover routes and move with your community. Find your pace with PACE.",
+    siteName: "PACE",
+  },
+  twitter: {
+    card: "summary",
+    title: "PACE — Move with purpose",
+    description: "Track your training, discover routes and move with your community. Find your pace with PACE.",
+  },
 };
 
 export const viewport: Viewport = {
