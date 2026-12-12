@@ -95,21 +95,21 @@ export default function PaceAuth() {
     setCode("");
   }
 
-  if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#a1aca3]"><LoaderCircle className="animate-spin text-[#c5f36a]" size={18}/> Preparing your PACE session…</div></main>;
+  if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#737373]"><LoaderCircle className="animate-spin text-[#fc5200]" size={18}/> Preparing your PACE session…</div></main>;
 
-  if (!supabaseConfigured) return <main className="min-h-screen grid place-items-center px-5"><section className="panel max-w-md p-8 text-center"><div className="text-[#c5f36a] mb-4"><ShieldCheck size={30} className="mx-auto"/></div><h1 className="font-display text-2xl font-semibold">PACE cloud setup pending</h1><p className="muted text-sm leading-6 mt-3">The application is deployed without its public Supabase environment variables. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to the hosting project, then redeploy.</p></section></main>;
+  if (!supabaseConfigured) return <main className="min-h-screen grid place-items-center px-5"><section className="panel max-w-md p-8 text-center"><div className="text-[#fc5200] mb-4"><ShieldCheck size={30} className="mx-auto"/></div><h1 className="font-display text-2xl font-semibold">PACE cloud setup pending</h1><p className="muted text-sm leading-6 mt-3">The application is deployed without its public Supabase environment variables. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to the hosting project, then redeploy.</p></section></main>;
 
   if (created) return (
     <main className="min-h-screen grid place-items-center px-5 py-12">
       <section className="w-full max-w-md panel p-6 sm:p-8">
-        <div className="w-12 h-12 rounded-2xl bg-[#c5f36a]/10 border border-[#c5f36a]/20 text-[#c5f36a] grid place-items-center mb-6"><ShieldCheck size={23}/></div>
+        <div className="w-12 h-12 rounded-2xl bg-[#fc5200]/10 border border-[#fc5200]/20 text-[#fc5200] grid place-items-center mb-6"><ShieldCheck size={23}/></div>
         <div className="eyebrow mb-2">YOUR PACE ID IS READY</div>
-        <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">Keep this code safe.</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">Your PACE ID is ready.</h1>
         <p className="muted text-sm leading-6 mt-3">{created.upgraded ? "Your old eight-digit code has been replaced with a stronger access code. PACE only shows it once. Save it somewhere private before continuing." : "This is your permanent sign-in code. PACE only shows it once. Save it somewhere private before continuing."}</p>
-        <div className="rounded-2xl bg-[#171d18] border border-[#303a31] p-4 mt-6">
+        <div className="rounded-2xl bg-[#f2f2f2] border border-[#dddddd] p-4 mt-6">
           <div className="eyebrow mb-2">USERNAME</div><div className="font-display text-lg font-semibold">{created.username}</div>
           <div className="eyebrow mt-5 mb-2">YOUR 32-CHARACTER ACCESS CODE</div>
-          <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#c5f36a] tabular-nums">{created.code}</div>
+          <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#fc5200] tabular-nums">{created.code}</div>
         </div>
         <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
         <button type="button" onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2">I&apos;ve saved my code <ArrowRight size={16}/></button>
@@ -125,8 +125,8 @@ export default function PaceAuth() {
       <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none"/>
       <section className="w-full max-w-md relative">
         <div className="flex items-center justify-center gap-3 mb-9">
-          <span className="w-11 h-11 rounded-[14px] bg-[#c5f36a] text-[#11170b] grid place-items-center"><Activity size={24} strokeWidth={3}/></span>
-          <span className="font-display text-3xl font-bold tracking-[-.09em]">PACE<span className="text-[#c5f36a]">.</span></span>
+          <span className="w-11 h-11 rounded-[14px] bg-[#fc5200] text-[#ffffff] grid place-items-center"><Activity size={24} strokeWidth={3}/></span>
+          <span className="font-display text-3xl font-bold tracking-[-.09em]">PACE<span className="text-[#fc5200]">.</span></span>
         </div>
         <div className="panel p-6 sm:p-8 shadow-2xl shadow-black/20">
           <div className="eyebrow mb-2">{mode === "signin" ? "YOUR TRAINING STARTS HERE" : "JOIN THE PACE COMMUNITY"}</div>
@@ -136,15 +136,15 @@ export default function PaceAuth() {
             <label className="block">
               <span className="eyebrow block mb-2">USERNAME</span>
               <span className="relative block">
-                <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
-                <input value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067]"/>
+                <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
+                <input value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
               </span>
             </label>
             {mode === "signin" && <label className="block">
               <span className="eyebrow block mb-2">PACE ACCESS CODE</span>
               <span className="relative block">
-                <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
-                <input value={code} onChange={e => setCode(e.target.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0,64))} type="password" autoComplete="current-password" maxLength={64} required placeholder="Enter your PACE access code" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067] tracking-[.12em]"/>
+                <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
+                <input value={code} onChange={e => setCode(e.target.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0,64))} type="password" autoComplete="current-password" maxLength={64} required placeholder="Enter your PACE access code" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999] tracking-[.12em]"/>
               </span>
             </label>}
             {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs px-3 py-3">{error}</p>}
@@ -155,7 +155,7 @@ export default function PaceAuth() {
           </form>
           <div className="flex items-center gap-3 my-6"><span className="h-px bg-[#29332b] flex-1"/><span className="text-[10px] muted uppercase tracking-widest">or</span><span className="h-px bg-[#29332b] flex-1"/></div>
           <button type="button" onClick={() => { setMode(mode === "signin" ? "create" : "signin"); setError(""); setCode(""); }} className="btn-secondary w-full">{mode === "signin" ? "Create a new PACE ID" : "I already have a PACE ID"}</button>
-          <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck size={12} className="inline mr-1 text-[#c5f36a]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
+          <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck size={12} className="inline mr-1 text-[#fc5200]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
         </div>
         <p className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE</p>
       </section>
