@@ -45,8 +45,8 @@ export default function PaceAuth() {
       setError("Use 3–20 characters: lowercase letters, numbers or underscores.");
       return;
     }
-    if (mode === "signin" && !/^\d{8}$/.test(code)) {
-      setError("Your PACE code must contain exactly 8 digits.");
+    if (mode === "signin" && !/^(?:\d{8}|[A-Za-z0-9_-]{32})$/.test(code)) {
+      setError("Enter your PACE access code. New codes contain 32 characters.");
       return;
     }
     setBusy(true);
@@ -65,6 +65,9 @@ export default function PaceAuth() {
       if (mode === "create") {
         if (!data?.access_code) throw new Error("The account was created but the code could not be displayed. Please contact support.");
         setCreated({ username: data.username, code: data.access_code });
+      } else if (data?.new_access_code) {
+        setCreated({ username: data.username, code: data.new_access_code, upgraded: true });
+        setCode("");
       } else {
         setCode("");
       }
@@ -141,7 +144,7 @@ export default function PaceAuth() {
               <span className="eyebrow block mb-2">PACE ACCESS CODE</span>
               <span className="relative block">
                 <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#829087]"/>
-                <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type="password" inputMode="numeric" autoComplete="current-password" maxLength={8} required placeholder="Enter your 8-digit code" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067] tracking-[.12em]"/>
+                <input value={code} onChange={e => setCode(e.target.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0,64))} type="password" autoComplete="current-password" maxLength={64} required placeholder="Enter your PACE access code" className="w-full rounded-xl bg-[#171d18] border border-[#303a31] focus:border-[#c5f36a] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#657067] tracking-[.12em]"/>
               </span>
             </label>}
             {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs px-3 py-3">{error}</p>}
