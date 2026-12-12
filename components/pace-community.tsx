@@ -6,12 +6,11 @@ import { supabase } from "@/lib/supabase";
 
 type Profile={id:string;username:string;display_name:string|null;is_public:boolean};
 type FeedItem={id:string;user_id:string;activity_type:string;started_at:string;duration_seconds:number;distance_meters:number};
-type Club={id:string;owner_id:string;name:string;description:string;created_at:string};
+type Club={id:string;name:string;description:string;created_at:string};
 type OwnActivity={client_id:string;activity_type:string;started_at:string;duration_seconds:number;distance_meters:number};
 type Membership={club_id:string;user_id:string};
 type FollowRow={following_id:string};
 type SharedRow={source_client_id:string};
-type ClubOwnerRow={owner_id:string};
 
 export default function PaceCommunity({username}:{username:string}){
  const [userId,setUserId]=useState("");
@@ -39,7 +38,7 @@ export default function PaceCommunity({username}:{username:string}){
   const [p,f,c,m,follow,shares,mine,monthRows]=await Promise.all([
    supabase.from("pace_profiles").select("id,username,display_name,is_public").eq("id",user.id).maybeSingle(),
    supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").order("started_at",{ascending:false}).limit(30),
-   supabase.from("pace_clubs").select("id,owner_id,name,description,created_at").order("created_at",{ascending:false}).limit(30),
+   supabase.from("pace_clubs").select("id,name,description,created_at").order("created_at",{ascending:false}).limit(30),
    supabase.from("pace_club_members").select("club_id,user_id"),
    supabase.from("pace_follows").select("following_id").eq("follower_id",user.id),
    supabase.from("pace_public_activities").select("source_client_id").eq("user_id",user.id),
@@ -53,7 +52,7 @@ export default function PaceCommunity({username}:{username:string}){
   setFollowing(((follow.data??[]) as FollowRow[]).map(x=>x.following_id));
   setShared(((shares.data??[]) as SharedRow[]).map(x=>x.source_client_id));
   setOwnActivities((mine.data??[]) as OwnActivity[]);
-  const ids=Array.from(new Set([user.id,...items.map(x=>x.user_id),...monthlyItems.map(x=>x.user_id),((c.data??[]) as ClubOwnerRow[]).map(x=>x.owner_id)].flat()));
+  const ids=Array.from(new Set([user.id,...items.map(x=>x.user_id),...monthlyItems.map(x=>x.user_id)]));
   if(ids.length){const {data:people}=await supabase.from("pace_profiles").select("id,username,display_name,is_public").in("id",ids);const map:Record<string,Profile>={};for(const person of (people??[]) as Profile[])map[person.id]=person;setProfiles(map);}
   setLoading(false);
  },[]);
