@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Activity, ArrowRight, Check, Copy, Fingerprint, KeyRound, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import Dashboard from "@/components/dashboard";
-import { supabase } from "@/lib/supabase";
+import { supabase, supabaseConfigured } from "@/lib/supabase";
 
 type Mode = "signin" | "create";
 type Credentials = { username: string; code: string };
@@ -21,6 +21,7 @@ export default function PaceAuth() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    if (!supabaseConfigured) { setLoading(false); return; }
     let alive = true;
     supabase.auth.getSession().then(({ data }) => {
       if (!alive) return;
@@ -38,6 +39,7 @@ export default function PaceAuth() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!supabaseConfigured) { setError("PACE cloud is not configured on this deployment yet."); return; }
     const name = username.trim().toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(name)) {
       setError("Use 3–20 characters: lowercase letters, numbers or underscores.");
@@ -91,6 +93,8 @@ export default function PaceAuth() {
   }
 
   if (loading) return <main className="min-h-screen grid place-items-center"><div className="flex items-center gap-3 text-sm text-[#a1aca3]"><LoaderCircle className="animate-spin text-[#c5f36a]" size={18}/> Preparing your PACE session…</div></main>;
+
+  if (!supabaseConfigured) return <main className="min-h-screen grid place-items-center px-5"><section className="panel max-w-md p-8 text-center"><div className="text-[#c5f36a] mb-4"><ShieldCheck size={30} className="mx-auto"/></div><h1 className="font-display text-2xl font-semibold">PACE cloud setup pending</h1><p className="muted text-sm leading-6 mt-3">The application is deployed without its public Supabase environment variables. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to the hosting project, then redeploy.</p></section></main>;
 
   if (created) return (
     <main className="min-h-screen grid place-items-center px-5 py-12">
