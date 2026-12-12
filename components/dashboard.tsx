@@ -22,7 +22,12 @@ export default function Dashboard({username = "Athlete", onSignOut}: {username?:
   let alive=true;
   async function hydrateAndSync(){
    let local:SavedActivity[]=[];
-   try{const raw=localStorage.getItem("pace-activities");if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))local=parsed as SavedActivity[];}}catch{}
+   try{
+    const resetVersion="pace-global-user-reset-2026-12-12";
+    if(localStorage.getItem("pace-data-epoch")!==resetVersion){localStorage.removeItem("pace-activities");localStorage.setItem("pace-data-epoch",resetVersion);}
+    const raw=localStorage.getItem("pace-activities");
+    if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))local=parsed as SavedActivity[];}
+   }catch{}
    if(alive)setSaved(local);
    const {data:{user},error:userError}=await supabase.auth.getUser();
    if(userError||!user){if(alive)setCloudStatus("offline");return;}
