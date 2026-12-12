@@ -23,7 +23,7 @@ export default function MapLibreMapPanel({ points = [], live = false, compact = 
       style: STYLE_URL,
       center: [79, 22.5],
       zoom: 4.5,
-      attributionControl: true,
+      attributionControl: { compact: true },
       cooperativeGestures: true
     });
     map.current = instance;
