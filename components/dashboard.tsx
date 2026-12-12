@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, Bike, ChevronDown, Compass, Flame, Footprints, Gauge, MapPin, Menu, MoreHorizontal, Play, Plus, Route, ShieldCheck, Trophy, Users, Watch, Pause, Square, Download } from "lucide-react";
-import MapLibreMapPanel from "@/components/google-map-panel";
+import MapLibreMapPanel from "@/components/maplibre-map-panel";
 
 type Point = { lat:number; lon:number; at:number; accuracy?:number; altitude?:number|null };
 type SavedActivity = { id:string; type:string; distance:number; duration:number; date:string; points:Point[] };
