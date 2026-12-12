@@ -17,6 +17,7 @@ export default function PaceCommunity({username}:{username:string}){
  const [userId,setUserId]=useState("");
  const [profile,setProfile]=useState<Profile|null>(null);
  const [feed,setFeed]=useState<FeedItem[]>([]);
+ const [monthly,setMonthly]=useState<FeedItem[]>([]);
  const [profiles,setProfiles]=useState<Record<string,Profile>>({});
  const [clubs,setClubs]=useState<Club[]>([]);
  const [members,setMembers]=useState<Membership[]>([]);
@@ -34,9 +35,11 @@ export default function PaceCommunity({username}:{username:string}){
   const {data:{user}}=await supabase.auth.getUser();
   if(!user){setLoading(false);return;}
   setUserId(user.id);
-  const [p,f,c,m,follow,shares,mine]=await Promise.all([
+  const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
+  const [p,f,c,m,follow,shares,mine,monthRows]=await Promise.all([
    supabase.from("pace_profiles").select("id,username,display_name,is_public").eq("id",user.id).maybeSingle(),
    supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").order("started_at",{ascending:false}).limit(30),
+   supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").gte("started_at",monthStart.toISOString()).limit(500),
    supabase.from("pace_clubs").select("id,owner_id,name,description,created_at").order("created_at",{ascending:false}).limit(30),
    supabase.from("pace_club_members").select("club_id,user_id"),
    supabase.from("pace_follows").select("following_id").eq("follower_id",user.id),
@@ -45,11 +48,12 @@ export default function PaceCommunity({username}:{username:string}){
   ]);
   if(p.data)setProfile(p.data as Profile);
   const items=(f.data??[]) as FeedItem[];setFeed(items);
+  const monthlyItems=(monthRows.data??[]) as FeedItem[];setMonthly(monthlyItems);
   setClubs((c.data??[]) as Club[]);setMembers((m.data??[]) as Membership[]);
   setFollowing(((follow.data??[]) as FollowRow[]).map(x=>x.following_id));
   setShared(((shares.data??[]) as SharedRow[]).map(x=>x.source_client_id));
   setOwnActivities((mine.data??[]) as OwnActivity[]);
-  const ids=Array.from(new Set([user.id,...items.map(x=>x.user_id),((c.data??[]) as ClubOwnerRow[]).map(x=>x.owner_id)].flat()));
+  const ids=Array.from(new Set([user.id,...items.map(x=>x.user_id),...monthlyItems.map(x=>x.user_id),((c.data??[]) as ClubOwnerRow[]).map(x=>x.owner_id)].flat()));
   if(ids.length){const {data:people}=await supabase.from("pace_profiles").select("id,username,display_name,is_public").in("id",ids);const map:Record<string,Profile>={};for(const person of (people??[]) as Profile[])map[person.id]=person;setProfiles(map);}
   setLoading(false);
  },[]);
@@ -100,8 +104,7 @@ export default function PaceCommunity({username}:{username:string}){
   setBusy("");
  }
 
- const monthStart=new Date();monthStart.setDate(1);monthStart.setHours(0,0,0,0);
- const leaderboard=Object.values(feed.filter(a=>new Date(a.started_at)>=monthStart).reduce((acc,a)=>{const row=acc[a.user_id]??{user_id:a.user_id,km:0,sessions:0};row.km+=a.distance_meters/1000;row.sessions++;acc[a.user_id]=row;return acc;},{} as Record<string,{user_id:string;km:number;sessions:number}>)).sort((a,b)=>b.km-a.km).slice(0,10);
+ const leaderboard=Object.values(monthly.reduce((acc,a)=>{const row=acc[a.user_id]??{user_id:a.user_id,km:0,sessions:0};row.km+=a.distance_meters/1000;row.sessions++;acc[a.user_id]=row;return acc;},{} as Record<string,{user_id:string;km:number;sessions:number}>)).sort((a,b)=>b.km-a.km).slice(0,10);
 
  return <div className="space-y-5">
   <div className="flex flex-wrap items-end justify-between gap-4"><div><div className="eyebrow mb-2">PACE COMMUNITY</div><h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">Find your people.</h1><p className="muted text-sm mt-2">Signed in as @{username}. Train together, share progress, and keep each other moving.</p></div><div className="rounded-full border border-[#e6e6e6] px-3 py-2 text-xs muted flex items-center gap-2"><Users size={14} className="lime"/> Community beta</div></div>
