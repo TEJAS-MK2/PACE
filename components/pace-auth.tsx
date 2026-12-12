@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Activity, ArrowRight, Check, Copy, Fingerprint, KeyRound, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
+import { Activity, ArrowRight, Check, Copy, Eye, EyeOff, Fingerprint, KeyRound, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import Dashboard from "@/components/dashboard";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
@@ -19,6 +19,7 @@ export default function PaceAuth() {
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Credentials | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showCode, setShowCode] = useState(false);
 
   useEffect(() => {
     if (!supabaseConfigured) { setLoading(false); return; }
@@ -121,40 +122,43 @@ export default function PaceAuth() {
     <main className="min-h-screen grid place-items-center px-5 py-12 relative overflow-hidden">
       <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none"/>
       <section className="w-full max-w-md relative">
-        <div className="flex items-center justify-center gap-3 mb-9">
-          <span className="w-11 h-11 rounded-[14px] bg-[#fc5200] text-[#ffffff] grid place-items-center"><Activity size={24} strokeWidth={3}/></span>
+        <header className="flex items-center justify-center gap-3 mb-9" aria-label="PACE — Move with purpose">
+          <span aria-hidden="true" className="w-11 h-11 rounded-[14px] bg-[#fc5200] text-[#ffffff] grid place-items-center"><Activity size={24} strokeWidth={3}/></span>
           <span className="font-display text-3xl font-bold tracking-[-.09em]">PACE<span className="text-[#fc5200]">.</span></span>
-        </div>
+        </header>
         <div className="panel p-6 sm:p-8 shadow-2xl shadow-black/20">
           <div className="eyebrow mb-2">{mode === "signin" ? "YOUR TRAINING STARTS HERE" : "JOIN THE PACE COMMUNITY"}</div>
           <h1 className="font-display text-3xl font-semibold tracking-[-.06em]">{mode === "signin" ? "Welcome back." : "Find your pace."}</h1>
           <p className="muted text-sm mt-2 mb-7">{mode === "signin" ? "Sign in with your username and secure PACE access code." : "Choose a username. We'll generate an 8-digit PACE access code."}</p>
-          <form onSubmit={submit} className="space-y-4">
+          <form method="post" onSubmit={submit} className="space-y-4">
             <label className="block">
-              <span className="eyebrow block mb-2">USERNAME</span>
+              <label htmlFor="pace-username" className="eyebrow block mb-2">USERNAME</label>
               <span className="relative block">
                 <UserRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
-                <input value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
+                <input id="pace-username" name="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
               </span>
-            </label>
-            {mode === "signin" && <label className="block">
-              <span className="eyebrow block mb-2">PACE ACCESS CODE</span>
+              <p id="username-help" className="muted text-xs mt-2">3–20 characters. Use lowercase letters, numbers or underscores.</p>
+            </div>
+            {mode === "signin" && <div>
+              <label htmlFor="pace-access-code" className="eyebrow block mb-2">PACE ACCESS CODE</label>
               <span className="relative block">
                 <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
-                <input value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type="password" inputMode="numeric" pattern="[0-9]{8}" autoComplete="current-password" maxLength={8} minLength={8} required placeholder="8-digit PACE access code" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999] tracking-[.12em]"/>
+                <input id="pace-access-code" name="access_code" value={code} onChange={e => setCode(e.target.value.replace(/\D/g, "").slice(0,8))} type={showCode ? "text" : "password"} inputMode="numeric" pattern="[0-9]{8}" autoComplete="current-password" maxLength={8} minLength={8} required aria-describedby="access-code-help" placeholder="8-digit code" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-12 py-3.5 text-sm placeholder:text-[#999999] tracking-[.12em]"/>
+                <button type="button" onClick={() => setShowCode(v => !v)} aria-label={showCode ? "Hide access code" : "Show access code"} aria-pressed={showCode} className="absolute right-3 top-1/2 -translate-y-1/2 p-2 text-[#737373]"><span aria-hidden="true">{showCode ? <EyeOff size={18}/> : <Eye size={18}/>}</span></button>
               </span>
-            </label>}
-            {error && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/10 text-red-300 text-xs px-3 py-3">{error}</p>}
+              <p id="access-code-help" className="muted text-xs mt-2">Enter the 8 digits from your PACE ID.</p>
+            </div>}
+            {error && <p role="alert" aria-live="assertive" className="rounded-xl border border-[#f2b8b5] bg-[#fff0ef] text-[#a12622] text-sm px-3 py-3">{error}</p>}
             <button type="submit" disabled={busy} className="btn-primary w-full py-3.5 flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait">
-              {busy ? <LoaderCircle size={16} className="animate-spin"/> : <Fingerprint size={17}/>}
+              {busy ? <LoaderCircle size={16} className="animate-spin"/> : <Fingerprint aria-hidden="true" size={17}/>}
               {busy ? "Please wait…" : mode === "signin" ? "Sign in to PACE" : "Create my PACE ID"}
             </button>
           </form>
           <div className="flex items-center gap-3 my-6"><span className="h-px bg-[#29332b] flex-1"/><span className="text-[10px] muted uppercase tracking-widest">or</span><span className="h-px bg-[#29332b] flex-1"/></div>
           <button type="button" onClick={() => { setMode(mode === "signin" ? "create" : "signin"); setError(""); setCode(""); }} className="btn-secondary w-full">{mode === "signin" ? "Create a new PACE ID" : "I already have a PACE ID"}</button>
-          <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck size={12} className="inline mr-1 text-[#fc5200]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
+          <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck aria-hidden="true" size={12} className="inline mr-1 text-[#fc5200]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
         </div>
-        <p className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE</p>
+        <footer className="text-center text-[10px] muted mt-6 tracking-wide">PACE · MOVE WITH PURPOSE</footer>
       </section>
     </main>
   );
