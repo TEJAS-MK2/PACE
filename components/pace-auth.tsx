@@ -19,6 +19,9 @@ export default function PaceAuth() {
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Credentials | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirmedSaved, setConfirmedSaved] = useState(false);
+  const [showRecoveryHelp, setShowRecoveryHelp] = useState(false);
+  const [usernameTouched, setUsernameTouched] = useState(false);
   const [showCode, setShowCode] = useState(false);
 
   useEffect(() => {
@@ -76,6 +79,8 @@ export default function PaceAuth() {
       if (mode === "create") {
         if (!data?.access_code) throw new Error("The account was created but the code could not be displayed. Please contact support.");
         setCreated({ username: data.username, code: data.access_code });
+        setCopied(false);
+        setConfirmedSaved(false);
       } else {
         setCode("");
       }
@@ -91,6 +96,7 @@ export default function PaceAuth() {
     try {
       await navigator.clipboard.writeText("PACE username: " + created.username + "\nPACE access code: " + created.code);
       setCopied(true);
+      setConfirmedSaved(true);
     } catch {
       setError("Clipboard access was blocked. Write down your code before continuing.");
     }
@@ -120,7 +126,8 @@ export default function PaceAuth() {
           <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#fc5200] tabular-nums">{created.code}</div>
         </div>
         <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
-        <button type="button" onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2">I&apos;ve saved my code <ArrowRight size={16}/></button>
+        <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#e4e7e4] p-3 text-sm leading-5"><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} className="mt-1 accent-[#fc5200]"/> <span>I have saved my username and 8-digit code somewhere private.</span></label>
+        <button type="button" disabled={!confirmedSaved} onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">I have saved my code <ArrowRight size={16}/></button>
         <p className="text-[11px] muted text-center mt-4">Never share your code. Anyone with it can access your PACE account.</p>
       </section>
     </main>
@@ -145,9 +152,9 @@ export default function PaceAuth() {
               <label htmlFor="pace-username" className="eyebrow block mb-2">USERNAME</label>
               <span className="relative block">
                 <UserRound aria-hidden="true" size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#737373]"/>
-                <input id="pace-username" name="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))} autoComplete="username" maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
+                <input id="pace-username" name="username" value={username} onBlur={() => setUsernameTouched(true)} onChange={e => { const next = e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20); setUsername(next); setUsernameTouched(true); if (/^[a-z0-9_]{3,20}$/.test(next)) setError(current => current === "Use 3–20 characters: lowercase letters, numbers or underscores." ? "" : current); }} autoComplete="username" maxLength={20} minLength={3} required aria-describedby="username-help" placeholder="e.g. pace_runner" className="w-full rounded-xl bg-[#f2f2f2] border border-[#dddddd] focus:border-[#fc5200] outline-none pl-11 pr-4 py-3.5 text-sm placeholder:text-[#999999]"/>
               </span>
-              <p id="username-help" className="muted text-xs mt-2">3–20 characters. Use lowercase letters, numbers or underscores.</p>
+              <p id="username-help" className={`text-xs mt-2 ${usernameTouched && username.length > 0 && !/^[a-z0-9_]{3,20}$/.test(username) ? "text-[#c2410c]" : "muted"}`}>{usernameTouched && username.length > 0 && !/^[a-z0-9_]{3,20}$/.test(username) ? "Use 3–20 characters: lowercase letters, numbers or underscores." : "3–20 characters. Use lowercase letters, numbers or underscores."}</p>
             </div>
             {mode === "signin" && <div>
               <label htmlFor="pace-access-code" className="eyebrow block mb-2">PACE ACCESS CODE</label>
@@ -164,6 +171,7 @@ export default function PaceAuth() {
               {busy ? "Please wait…" : mode === "signin" ? "Sign in to PACE" : "Create my PACE ID"}
             </button>
           </form>
+          {mode === "signin" && <div className="mt-4 text-center"><button type="button" onClick={() => setShowRecoveryHelp(v => !v)} className="text-xs font-semibold text-[#fc5200] underline underline-offset-4">Lost your code?</button>{showRecoveryHelp && <div className="mt-3 rounded-xl border border-[#e4e7e4] bg-[#f7f8f7] p-3 text-left text-xs leading-5 muted">PACE IDs currently use a one-time 8-digit access code. This deployment does not yet have a verified-email recovery or reset flow, so we cannot safely issue a replacement code. Check your password manager, secure notes or the place where you saved your PACE ID. Do not share your code with anyone. Email-based recovery will require adding a verified email address and a dedicated secure reset service.</div>}</div>}
           <div className="flex items-center gap-3 my-6"><span className="h-px bg-[#29332b] flex-1"/><span className="text-[10px] muted uppercase tracking-widest">or</span><span className="h-px bg-[#29332b] flex-1"/></div>
           <button type="button" onClick={() => { setMode(mode === "signin" ? "create" : "signin"); setError(""); setCode(""); }} className="btn-secondary w-full">{mode === "signin" ? "Create a new PACE ID" : "I already have a PACE ID"}</button>
           <p className="text-[10px] muted text-center leading-5 mt-6"><ShieldCheck aria-hidden="true" size={12} className="inline mr-1 text-[#fc5200]"/> Your code is securely hashed by Supabase Auth. Never share it.</p>
