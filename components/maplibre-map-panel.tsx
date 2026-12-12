@@ -116,7 +116,7 @@ export default function MapLibreMapPanel({ points = [], live = false, compact = 
     </div>}
     {error && ready && <div className="absolute top-3 left-3 max-w-[75%] rounded-lg bg-white/95 px-3 py-2 text-[10px] text-red-600">{error}</div>}
     <div className="absolute bottom-3 left-3 flex items-center gap-2 pointer-events-none">
-      <span className="bg-white/90 backdrop-blur text-[10px] text-[#fc5200] border border-[#fc5200]/20 rounded-full px-2.5 py-1 flex items-center gap-1.5"><span className={`w-1.5 h-1.5 rounded-full ${live ? "bg-[#c5f36a] animate-pulse" : "bg-[#aaa]"}`}/>{live ? "LIVE GPS TRACK" : "MAPLIBRE · CARTO"}</span>
+      <span className="bg-white/90 backdrop-blur text-[10px] text-[#fc5200] border border-[#fc5200]/20 rounded-full px-2.5 py-1 flex items-center gap-1.5"><span className={`w-1.5 h-1.5 rounded-full ${live ? "bg-[#fc5200] animate-pulse" : "bg-[#aaa]"}`}/>{live ? "LIVE GPS TRACK" : "MAPLIBRE · CARTO"}</span>
     </div>
     <button onClick={locate} disabled={locating || !ready} className="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white/95 border border-[#ddd] text-[#fc5200] grid place-items-center disabled:opacity-50" title="Locate me" aria-label="Locate me">{locating ? <RefreshCw size={15} className="animate-spin"/> : <LocateFixed size={16}/>}</button>
   </div>;
