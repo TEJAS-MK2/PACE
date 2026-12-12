@@ -39,12 +39,12 @@ export default function PaceCommunity({username}:{username:string}){
   const [p,f,c,m,follow,shares,mine,monthRows]=await Promise.all([
    supabase.from("pace_profiles").select("id,username,display_name,is_public").eq("id",user.id).maybeSingle(),
    supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").order("started_at",{ascending:false}).limit(30),
-   supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").gte("started_at",monthStart.toISOString()).limit(500),
    supabase.from("pace_clubs").select("id,owner_id,name,description,created_at").order("created_at",{ascending:false}).limit(30),
    supabase.from("pace_club_members").select("club_id,user_id"),
    supabase.from("pace_follows").select("following_id").eq("follower_id",user.id),
    supabase.from("pace_public_activities").select("source_client_id").eq("user_id",user.id),
-   supabase.from("pace_activities").select("client_id,activity_type,started_at,duration_seconds,distance_meters").eq("user_id",user.id).order("started_at",{ascending:false}).limit(30)
+   supabase.from("pace_activities").select("client_id,activity_type,started_at,duration_seconds,distance_meters").eq("user_id",user.id).order("started_at",{ascending:false}).limit(30),
+   supabase.from("pace_public_activities").select("id,user_id,activity_type,started_at,duration_seconds,distance_meters").gte("started_at",monthStart.toISOString()).limit(500)
   ]);
   if(p.data)setProfile(p.data as Profile);
   const items=(f.data??[]) as FeedItem[];setFeed(items);
