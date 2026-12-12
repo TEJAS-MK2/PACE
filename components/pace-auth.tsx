@@ -97,7 +97,6 @@ export default function PaceAuth() {
     try {
       await navigator.clipboard.writeText("PACE username: " + created.username + "\nPACE access code: " + created.code);
       setCopied(true);
-      setConfirmedSaved(true);
     } catch {
       setError("Clipboard access was blocked. Write down your code before continuing.");
     }
@@ -127,7 +126,7 @@ export default function PaceAuth() {
           <div className="eyebrow mt-5 mb-2">YOUR 8-DIGIT ACCESS CODE</div>
           <div className="font-display text-3xl sm:text-4xl tracking-[.2em] text-[#fc5200] tabular-nums">{created.code}</div>
         </div>
-        <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Copied credentials" : "Copy credentials"}</button>
+        <button type="button" onClick={copyCredentials} className="btn-secondary w-full mt-4 flex items-center justify-center gap-2">{copied ? <Check size={16}/> : <Copy size={16}/>} {copied ? "Credentials copied" : "Copy + save credentials"}</button>
         <label className="mt-4 flex items-start gap-3 rounded-xl border border-[#e4e7e4] p-3 text-sm leading-5"><input type="checkbox" checked={confirmedSaved} onChange={e => setConfirmedSaved(e.target.checked)} className="mt-1 accent-[#fc5200]"/> <span>I have saved my username and 8-digit code somewhere private.</span></label>
         <button type="button" disabled={!confirmedSaved} onClick={() => setCreated(null)} className="btn-primary w-full mt-3 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">I have saved my code <ArrowRight size={16}/></button>
         <p className="text-[11px] muted text-center mt-4">Never share your code. Anyone with it can access your PACE account.</p>
